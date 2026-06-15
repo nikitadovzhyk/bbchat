@@ -1,0 +1,34 @@
+stages:
+  - test
+  - build
+
+test-job:
+  stage: test
+  tags:
+    - shell
+  before_script:
+    - python3 -m venv venv
+    - source venv/bin/activate
+    - pip install --upgrade pip
+    - pip install pytest
+  script:
+    - source venv/bin/activate
+    - export PYTHONPATH="$CI_PROJECT_DIR"
+    - pytest tests/
+
+build-job:
+  stage: build
+  tags:
+    - shell
+  before_script:
+    - python3 -m venv venv
+    - source venv/bin/activate
+    - pip install --upgrade pip
+    - pip install pyinstaller
+  script:
+    - source venv/bin/activate
+    - pyinstaller main.spec
+  artifacts:
+        paths:
+          - dist/
+        expire_in: 1 week
